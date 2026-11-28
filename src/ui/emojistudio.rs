@@ -82,7 +82,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         ctx.include_bytes(uri.clone(), s.bytes.clone());
     }
     let (mut close, mut finish, mut pick) = (false, false, None);
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = super::motion::Modal::new("emoji_studio".into()).frame(frame).show(ctx, |ui| {
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         let (all, _) = ui.allocate_exact_size(vec2(336.0 + 312.0, 412.0), Sense::hover());

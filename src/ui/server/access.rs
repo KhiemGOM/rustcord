@@ -68,7 +68,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
     ui.add_space(16.0);
     let join = d["join"].as_str().unwrap_or("invite").to_string();
     let mut pick = None;
-    Frame::new().fill(Color32::from_black_alpha(20)).stroke(Stroke::new(1.0, faint(51))).corner_radius(8).inner_margin(Margin::same(8)).show(ui, |ui| {
+    Frame::new().fill(pal().bg_tertiary).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::same(8)).show(ui, |ui| {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             let w = (ui.available_width() - 0.0) / 3.0;
@@ -81,9 +81,9 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
                 let on = join == id;
                 let a = if on_off { 1.0 } else { 0.45 };
                 if on {
-                    ui.painter().rect(r, CornerRadius::same(6), faint(31), Stroke::new(1.0, faint(51)), egui::StrokeKind::Inside);
+                    ui.painter().rect(r, CornerRadius::same(6), pal().bg_mod_selected, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
                 } else if resp.hovered() && on_off {
-                    ui.painter().rect_filled(r, CornerRadius::same(6), faint(20));
+                    ui.painter().rect_filled(r, CornerRadius::same(6), pal().bg_mod_hover);
                 }
                 icons::draw(ui.painter(), icon, Rect::from_center_size(pos2(r.center().x, r.top() + 22.0), vec2(24.0, 24.0)), pal().header_primary.gamma_multiply(a));
                 ui.painter().text(pos2(r.center().x, r.top() + 50.0), Align2::CENTER_CENTER, name, semi(16.0), pal().header_primary.gamma_multiply(a));
@@ -172,7 +172,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
 
 fn rules(ui: &mut Ui, d: &mut Value) {
     ui.add_space(16.0);
-    Frame::new().fill(Color32::from_black_alpha(20)).corner_radius(8).inner_margin(Margin::same(16)).show(ui, |ui| {
+    Frame::new().fill(pal().bg_tertiary).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::same(16)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         form::caps(ui, "Rules");
         let mut list: Vec<String> = d["rules"].as_array().into_iter().flatten().map(|r| r.as_str().unwrap_or_default().to_string()).collect();

@@ -281,7 +281,7 @@ pub fn detail(ctx: &egui::Context, p: &Value, member: bool, wished: bool, avatar
     let w = if wide { (2.0 * side + SPACE_32 + 2.0 * SPACE_24).min(avail) } else { avail.min(side + 2.0 * SPACE_24) };
     let slides = slides(p);
     let cur = slide.min(slides.len().saturating_sub(1));
-    let shown = crate::ui::motion::Modal::new(Id::new("shop_detail")).frame(egui::Frame::new().fill(pal().bg_secondary).corner_radius(RADIUS_LG)).show(ctx, |ui| {
+    let shown = crate::ui::motion::Modal::new(Id::new("shop_detail")).frame(egui::Frame::new().fill(pal().bg_secondary).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(RADIUS_LG)).show(ctx, |ui| {
         ui.set_width(w);
         let pad = SPACE_24;
         let pv = if wide { vec2(side, side) } else { vec2(w - 2.0 * pad, (w - 2.0 * pad).min(screen.height() * 0.4)) };

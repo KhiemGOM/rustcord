@@ -108,7 +108,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     let h = (screen.height() - 100.0).clamp(420.0, 720.0);
     let mut act = None;
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new("mod_view".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(520.0);
         ui.set_height(h);

@@ -207,11 +207,8 @@ pub(crate) fn menu_row_at(ui: &mut Ui, lead: bool, label: &str, sub: Option<&str
             p.rect_filled(at, CornerRadius::same(4), pal().blurple);
             icons::draw(p, icons::Icon::Check, at.shrink(2.0), Color32::WHITE);
         }
-        Trail::Check(false) if pal().dark => {
-            p.rect(at, CornerRadius::same(4), Color32::from_black_alpha(20), egui::Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 163)), egui::StrokeKind::Inside);
-        }
         Trail::Check(false) => {
-            p.rect_stroke(at, CornerRadius::same(4), egui::Stroke::new(1.0, pal().border_muted), egui::StrokeKind::Inside);
+            p.rect(at, CornerRadius::same(4), pal().input_bg, egui::Stroke::new(1.0, pal().border_normal), egui::StrokeKind::Inside);
         }
         Trail::Radio(true) => {
             p.circle_filled(at.center(), 9.0, pal().blurple);

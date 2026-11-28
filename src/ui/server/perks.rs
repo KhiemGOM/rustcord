@@ -50,7 +50,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
         let mut code = ui.data_mut(|d| d.get_temp::<(Snow, String)>(egui::Id::new("vanity_draft"))).filter(|(g, _)| *g == gid).map(|(_, c)| c).unwrap_or_else(|| vanity["code"].as_str().unwrap_or_default().to_string());
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            Frame::new().fill(Color32::from_black_alpha(31)).stroke(Stroke::new(1.0, faint(61))).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
+            Frame::new().fill(pal().input_bg).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
                 ui.set_width(360.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
@@ -106,7 +106,7 @@ fn learn(ui: &mut Ui, url: &str) {
 
 fn unlock(ui: &mut Ui) -> bool {
     let (r, resp) = ui.allocate_exact_size(vec2(220.0, 40.0), Sense::click());
-    ui.painter().rect_filled(r, CornerRadius::same(8), crate::ui::motion::mix(Color32::WHITE, Color32::from_gray(235), crate::ui::motion::hot(ui.ctx(), &resp)));
+    ui.painter().rect(r, CornerRadius::same(8), crate::ui::motion::mix(Color32::WHITE, Color32::from_gray(235), crate::ui::motion::hot(ui.ctx(), &resp)), Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     icons::draw(ui.painter(), Icon::BoostGem, Rect::from_center_size(pos2(r.left() + 24.0, r.center().y), vec2(18.0, 18.0)), Color32::BLACK);
     ui.painter().text(pos2(r.left() + 44.0, r.center().y), Align2::LEFT_CENTER, "Unlock with Boosting", medium(16.0), Color32::BLACK);
     super::super::settings::mark(ui, "button:Unlock with Boosting", r);

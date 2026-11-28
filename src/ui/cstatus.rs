@@ -1,7 +1,7 @@
 //! Set your status: the line under your name and the emoji before it, with how long it stays. Enter
 //! saves, and Shift+Enter does nothing.
 
-use egui::{Color32, CornerRadius, Frame, Key, Margin, Rect, RichText, Sense, Stroke, TextEdit, pos2, vec2};
+use egui::{CornerRadius, Frame, Key, Margin, Rect, RichText, Sense, Stroke, TextEdit, pos2, vec2};
 
 use super::icons::{self, Icon};
 use super::{App, Pick, button, icon_button, option, settings};
@@ -75,7 +75,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             ui.add_space(16.0);
             ui.label(RichText::new("Status").font(semi(16.0)).color(pal().header_primary));
             ui.add_space(8.0);
-            Frame::new().fill(Color32::from_black_alpha(31)).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 61))).corner_radius(8).inner_margin(Margin::symmetric(8, 7)).show(ui, |ui| {
+            Frame::new().fill(pal().input_bg).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(8, 7)).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     let (b, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());

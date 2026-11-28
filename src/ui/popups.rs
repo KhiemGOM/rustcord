@@ -602,7 +602,7 @@ fn leaving(app: &mut App, ctx: &egui::Context) {
                     ui.painter().rect_filled(b, 6, pal().blurple);
                     super::icons::draw(ui.painter(), Icon::Check, b.shrink(4.0), egui::Color32::WHITE);
                 } else {
-                    ui.painter().rect_stroke(b, 6, egui::Stroke::new(1.0, pal().header_secondary), egui::StrokeKind::Inside);
+                    ui.painter().rect(b, 6, pal().input_bg, egui::Stroke::new(1.0, pal().border_normal), egui::StrokeKind::Inside);
                 }
                 let mut line = egui::text::LayoutJob::default();
                 let plain = egui::TextFormat { font_id: reg(16.0), color: pal().text_normal, ..Default::default() };

@@ -6,7 +6,6 @@ use serde_json::{Map, Value};
 
 use super::super::App;
 use super::super::icons::{self, Icon};
-use super::faint;
 use crate::net::Tag;
 use crate::state::Id as Snow;
 use crate::theme::*;
@@ -89,8 +88,8 @@ pub fn bar_with(app: &mut App, ctx: &egui::Context, key: &'static str, orig: &Va
     let (mut reset, mut save) = (false, false);
     let shown = egui::Area::new(Id::new(("server_bar", key))).order(egui::Order::Foreground).fixed_pos(at).show(ctx, |ui| {
         let (r, _) = ui.allocate_exact_size(size, Sense::hover());
-        ui.painter().rect(r, CornerRadius::same(5), Color32::from_rgb(0x11, 0x12, 0x14), Stroke::new(1.0, faint(31)), egui::StrokeKind::Inside);
-        ui.painter().text(pos2(r.left() + 16.0, r.center().y), Align2::LEFT_CENTER, said.as_deref().unwrap_or("Careful \u{2014} you have unsaved changes!"), medium(16.0), Color32::WHITE);
+        ui.painter().rect(r, CornerRadius::same(8), pal().bg_floating, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
+        ui.painter().text(pos2(r.left() + 16.0, r.center().y), Align2::LEFT_CENTER, said.as_deref().unwrap_or("Careful \u{2014} you have unsaved changes!"), medium(16.0), pal().header_primary);
         let g = ui.painter().layout_no_wrap("Save Changes".into(), medium(14.0), Color32::WHITE);
         let b = Rect::from_center_size(pos2(r.right() - 12.0 - (g.size().x + 32.0) / 2.0, r.center().y), vec2(g.size().x + 32.0, 32.0));
         let br = ui.interact(b, ui.id().with("save"), if saving { Sense::hover() } else { Sense::click() });
@@ -159,7 +158,7 @@ pub fn channel(ui: &mut Ui, app: &App, gid: Snow, w: f32, cur: Option<Snow>, voi
 /// category in front of a channel.
 pub fn dropdown(ui: &mut Ui, w: f32, shown: &str, icon: Option<Icon>, tail: Option<String>, menu: impl FnOnce(&mut Ui)) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(w, 40.0), Sense::click());
-    ui.painter().rect(r, CornerRadius::same(8), Color32::from_black_alpha(31), Stroke::new(1.0, faint(61)), egui::StrokeKind::Inside);
+    ui.painter().rect(r, CornerRadius::same(8), pal().input_bg, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     let mut x = r.left() + 12.0;
     if let Some(i) = icon {
         icons::draw(ui.painter(), i, Rect::from_center_size(pos2(x + 9.0, r.center().y), vec2(18.0, 18.0)), pal().header_secondary);
@@ -195,7 +194,7 @@ pub fn head(ui: &mut Ui, first: bool, name: &str, desc: &str) {
 pub fn line(ui: &mut Ui) {
     ui.add_space(24.0);
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
-    ui.painter().rect_filled(r, 0, faint(51));
+    ui.painter().rect_filled(r, 0, pal().border_subtle);
     ui.add_space(32.0);
 }
 
@@ -211,7 +210,7 @@ pub fn caps(ui: &mut Ui, s: &str) {
 }
 
 pub fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    Frame::new().fill(pal().bg_secondary).corner_radius(8).stroke(Stroke::new(1.0, faint(51))).inner_margin(Margin::same(16)).show(ui, |ui| {
+    Frame::new().fill(pal().bg_secondary).corner_radius(8).stroke(Stroke::new(1.0, pal().border_subtle)).inner_margin(Margin::same(16)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui);
     });
@@ -222,7 +221,7 @@ pub fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 pub fn button(ui: &mut Ui, text: &str, primary: bool) -> egui::Response {
     let g = ui.painter().layout_no_wrap(text.into(), medium(14.0), Color32::WHITE);
     let (r, resp) = ui.allocate_exact_size(vec2((g.size().x + 32.0).max(60.0), 32.0), Sense::click());
-    let (fill, ink) = if primary { (crate::ui::motion::mix(pal().blurple, Color32::from_rgb(0x47, 0x52, 0xc4), crate::ui::motion::hot(ui.ctx(), &resp)), Color32::WHITE) } else { (crate::ui::motion::mix(faint(31), faint(51), crate::ui::motion::hot(ui.ctx(), &resp)), pal().header_primary) };
+    let (fill, ink) = if primary { (crate::ui::motion::mix(pal().blurple, Color32::from_rgb(0x47, 0x52, 0xc4), crate::ui::motion::hot(ui.ctx(), &resp)), Color32::WHITE) } else { (crate::ui::motion::mix(pal().control, pal().control_hover, crate::ui::motion::hot(ui.ctx(), &resp)), pal().header_primary) };
     ui.painter().rect_filled(r, CornerRadius::same(3), fill);
     ui.painter().text(r.center(), Align2::CENTER_CENTER, text, medium(14.0), ink);
     super::super::settings::mark(ui, &format!("button:{text}"), r);
@@ -236,7 +235,7 @@ pub fn button(ui: &mut Ui, text: &str, primary: bool) -> egui::Response {
 pub fn rule(ui: &mut Ui) {
     ui.add_space(40.0);
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
-    ui.painter().rect_filled(r, 0, faint(51));
+    ui.painter().rect_filled(r, 0, pal().border_subtle);
     ui.add_space(40.0);
 }
 

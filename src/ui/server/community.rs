@@ -188,19 +188,12 @@ pub fn modal(app: &mut App, ctx: &egui::Context) {
     let mut d = form::take(app, "community", &init);
     let (mut next, mut back, mut close) = (false, false, false);
     let size = vec2(681.0, 628.0);
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, faint(51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new(Id::new("community_setup")).frame(frame).show(ctx, |ui| {
         let (all, _) = ui.allocate_exact_size(size, Sense::hover());
         let left = Rect::from_min_size(all.min, vec2(240.0, size.y));
-        let mut m = egui::Mesh::default();
         let (t, b) = (Color32::from_rgb(0x4e, 0x28, 0xf2), Color32::from_rgb(0x63, 0x66, 0xe9));
-        m.colored_vertex(left.left_top(), t);
-        m.colored_vertex(left.right_top(), t);
-        m.colored_vertex(left.right_bottom(), b);
-        m.colored_vertex(left.left_bottom(), b);
-        m.add_triangle(0, 1, 2);
-        m.add_triangle(0, 2, 3);
-        ui.painter().add(m);
+        ui.painter().add(crate::ui::rounded_gradient_v(left, CornerRadius { nw: 12, sw: 12, ne: 0, se: 0 }, t, b));
         let mut ty = left.top() + 24.0;
         for line in ["Let's set up your", "Community", "Server."] {
             ty += ui.painter().text(pos2(left.left() + 24.0, ty), Align2::LEFT_TOP, line, bold(24.0), Color32::WHITE).height() + 4.0;

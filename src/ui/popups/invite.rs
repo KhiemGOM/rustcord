@@ -15,7 +15,7 @@ pub(super) fn invite(app: &mut App, ctx: &egui::Context) {
     let mut discover = false;
     let mut fill = None;
     let modal = crate::ui::motion::Modal::new("invite".into())
-        .frame(Frame::new().fill(pal().bg_secondary).corner_radius(8).inner_margin(16))
+        .frame(Frame::new().fill(pal().bg_secondary).stroke(egui::Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(16))
         .show(ctx, |ui| {
             ui.set_width(440.0);
             ui.vertical_centered(|ui| {

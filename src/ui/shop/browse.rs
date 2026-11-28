@@ -327,7 +327,7 @@ fn check(ui: &mut Ui, o: Pos2, y: f32, label: &str, on: bool) -> bool {
         ui.painter().rect_filled(boxr, CornerRadius::same(4), pal().blurple);
         icons::draw(ui.painter(), Icon::Check, boxr.shrink(2.0), Color32::WHITE);
     } else {
-        ui.painter().rect(boxr, CornerRadius::same(4), Color32::from_black_alpha(20), Stroke::new(1.0, pal().header_secondary.gamma_multiply(0.7)), StrokeKind::Inside);
+        ui.painter().rect(boxr, CornerRadius::same(4), pal().input_bg, Stroke::new(1.0, pal().border_normal), StrokeKind::Inside);
     }
     ui.painter().text(o + vec2(32.0, y + 10.0), Align2::LEFT_CENTER, label, reg(16.0), pal().text_normal);
     mark(ui, &format!("shop:only:{label}"), row);

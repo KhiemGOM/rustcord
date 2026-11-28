@@ -6,7 +6,6 @@ use serde_json::{Value, json};
 use super::super::App;
 use super::super::icons::{self, Icon};
 use super::form;
-use super::faint;
 use crate::net::Tag;
 use crate::state::Id as Snow;
 use crate::theme::*;
@@ -28,7 +27,7 @@ fn bullets(ui: &mut Ui, head: &str, items: [&str; 3], ok: bool) {
 }
 
 fn area(ui: &mut Ui, v: &mut String, hint: &str, rows: usize) {
-    Frame::new().fill(Color32::from_black_alpha(31)).stroke(Stroke::new(1.0, faint(61))).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
+    Frame::new().fill(pal().input_bg).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
         let r = ui.add(egui::TextEdit::multiline(v).frame(Frame::NONE).margin(Margin::ZERO).desired_rows(rows).font(field_font(ui.ctx(), 16.0)).text_color(pal().text_normal).hint_text(RichText::new(hint).color(pal().text_muted)).desired_width(ui.available_width()));
         super::super::settings::mark(ui, &format!("field:{hint}"), r.rect);
     });

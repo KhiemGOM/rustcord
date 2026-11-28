@@ -172,7 +172,7 @@ pub(self) fn tile(ui: &mut Ui, r: Rect, id: &str, on: bool) -> egui::Response {
     let hot = super::motion::hot(ui.ctx(), &resp);
     let fill = super::motion::mix(faint(31), faint(51), hot);
     ui.painter().rect_filled(r, CornerRadius::same(8), fill);
-    let stroke = if on { Stroke::new(2.0, Color32::WHITE) } else { Stroke::new(1.0, faint(41)) };
+    let stroke = if on { Stroke::new(2.0, pal().blurple) } else { Stroke::new(1.0, pal().border_subtle) };
     ui.painter().rect_stroke(r, CornerRadius::same(8), stroke, egui::StrokeKind::Inside);
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -637,7 +637,7 @@ fn region_ui(app: &mut App, ed: &mut Editor, ui: &mut Ui, region: Rect, user: &c
 
 fn save_bar(app: &mut App, ed: &mut Editor, ui: &mut Ui, region: Rect) {
     let r = Rect::from_center_size(pos2(region.center().x, region.bottom() - 40.0), vec2((region.width() - 40.0).min(700.0), 52.0));
-    ui.painter().rect_filled(r, CornerRadius::same(5), pal().bg_floating);
+    ui.painter().rect(r, CornerRadius::same(8), pal().bg_floating, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     ui.painter().text(pos2(r.left() + 16.0, r.center().y), Align2::LEFT_CENTER, "Careful \u{2014} you have unsaved changes!", semi(16.0), pal().header_primary);
     let mut b = ui.new_child(UiBuilder::new().max_rect(r.shrink2(vec2(12.0, 7.0))).layout(Layout::right_to_left(Align::Center)));
     let save_r = super::button(&mut b, if ed.saving { "\u{2026}" } else { "Save Changes" }, pal().green, 120.0);

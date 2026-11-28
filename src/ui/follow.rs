@@ -120,7 +120,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut pick_chan = None;
     let mut cancel = false;
     let mut go = false;
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new("follow".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(442.0);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -136,7 +136,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             super::avatar(ui, av, u);
         }
         let pill = Rect::from_min_size(pos2(av.right() + 16.0, band.top() + 23.0), vec2(pill_w, 36.0));
-        ui.painter().rect_filled(pill, CornerRadius::same(8), Color32::from_black_alpha(90));
+        ui.painter().rect(pill, CornerRadius::same(8), pal().bg_secondary, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
         icons::draw(ui.painter(), Icon::Megaphone, Rect::from_center_size(pos2(pill.left() + 20.0, pill.center().y), vec2(20.0, 20.0)), pal().channel_default);
         text::paint(ui.painter(), pos2(pill.left() + 36.0, pill.center().y), Align2::LEFT_CENTER, &title, medium(16.0), pal().header_primary, pill_w - 44.0);
         ui.add_space(0.0);

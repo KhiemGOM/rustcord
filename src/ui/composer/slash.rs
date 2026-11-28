@@ -925,7 +925,8 @@ pub fn list(app: &mut App, ctx: &egui::Context, chan: &Channel, composer: Rect) 
     let mut picked = None;
     let mut hover = None;
     egui::Area::new(egui::Id::new("slash_list")).order(egui::Order::Foreground).pivot(Align2::LEFT_BOTTOM).fixed_pos(composer.left_top() - vec2(0.0, 37.0)).show(ctx, |ui| {
-        Frame::new().fill(pal().bg_secondary).corner_radius(8).inner_margin(Margin::symmetric(8, 8)).show(ui, |ui| {
+        let shadow = ui.style().visuals.popup_shadow;
+        Frame::new().fill(pal().bg_secondary).stroke(Stroke::new(1.0, pal().border_subtle)).shadow(shadow).corner_radius(8).inner_margin(Margin::symmetric(8, 8)).show(ui, |ui| {
             ui.set_width(composer.width() - 16.0);
             ui.spacing_mut().item_spacing.y = 0.0;
             let (hr, _) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::hover());

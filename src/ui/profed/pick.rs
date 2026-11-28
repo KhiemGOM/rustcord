@@ -525,7 +525,7 @@ fn banner_menu(app: &mut App, ed: &mut Editor, ctx: &egui::Context) {
     let mut act = None;
     let has = !matches!(ed.draft.banner, Pic::Gone) && (matches!(ed.draft.banner, Pic::New(_)) || ed.draft.banner_url.is_some());
     let area = egui::Area::new("profed_banner_menu".into()).order(egui::Order::Tooltip).fixed_pos(ed.anchor.right_top() + vec2(8.0, 0.0)).show(ctx, |ui| {
-        Frame::popup(ui.style()).fill(pal().bg_floating).corner_radius(8).stroke(Stroke::new(1.0, faint(41))).show(ui, |ui| {
+        Frame::popup(ui.style()).fill(pal().bg_floating).corner_radius(8).stroke(Stroke::new(1.0, pal().border_subtle)).show(ui, |ui| {
             ui.set_width(190.0);
             ui.spacing_mut().item_spacing.y = 2.0;
             for (i, label) in ["Change Banner", "Change Profile Effect", "Change Profile Frame", "Remove Banner"].into_iter().enumerate() {
@@ -534,7 +534,7 @@ fn banner_menu(app: &mut App, ed: &mut Editor, ctx: &egui::Context) {
                 }
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
                 if resp.hovered() {
-                    ui.painter().rect_filled(r, CornerRadius::same(4), faint(31));
+                    ui.painter().rect_filled(r, CornerRadius::same(4), pal().bg_mod_hover);
                     ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                 }
                 ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, label, medium(14.0), if i == 3 { pal().red } else { pal().header_primary });
@@ -592,7 +592,7 @@ fn tag_menu(app: &mut App, ed: &mut Editor, ctx: &egui::Context) {
     let (up, list_h) = tag_place(ed.anchor, ctx.content_rect());
     let (pos, pivot) = if up { (ed.anchor.left_top() + vec2(-4.0, -6.0), Align2::LEFT_BOTTOM) } else { (ed.anchor.left_bottom() + vec2(-4.0, 6.0), Align2::LEFT_TOP) };
     let area = egui::Area::new("profed_tag_menu".into()).order(egui::Order::Tooltip).fixed_pos(pos).pivot(pivot).show(ctx, |ui| {
-        Frame::popup(ui.style()).fill(pal().bg_floating).corner_radius(8).stroke(Stroke::new(1.0, faint(41))).show(ui, |ui| {
+        Frame::popup(ui.style()).fill(pal().bg_floating).corner_radius(8).stroke(Stroke::new(1.0, pal().border_subtle)).show(ui, |ui| {
             ui.set_width(320.0);
             let r = ui.add(egui::TextEdit::singleline(&mut ed.tag_q).hint_text("Search").desired_width(f32::INFINITY).font(field_font(ui.ctx(), 16.0)));
             mark(ui, "tag:search", r.rect);
@@ -600,7 +600,7 @@ fn tag_menu(app: &mut App, ed: &mut Editor, ctx: &egui::Context) {
             egui::ScrollArea::vertical().max_height(list_h).show(ui, |ui| {
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
                 if resp.hovered() {
-                    ui.painter().rect_filled(r, CornerRadius::same(4), faint(31));
+                    ui.painter().rect_filled(r, CornerRadius::same(4), pal().bg_mod_hover);
                     ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                 }
                 ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, "No Server Tag", italic(16.0), pal().header_secondary);
@@ -611,7 +611,7 @@ fn tag_menu(app: &mut App, ed: &mut Editor, ctx: &egui::Context) {
                 for (g, name, tag, badge) in &rows {
                     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
                     if resp.hovered() {
-                        ui.painter().rect_filled(r, CornerRadius::same(4), faint(31));
+                        ui.painter().rect_filled(r, CornerRadius::same(4), pal().bg_mod_hover);
                         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                     }
                     let icon = app.store.guilds.get(g).and_then(|g| g.icon_url());

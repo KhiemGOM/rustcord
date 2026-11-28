@@ -1,6 +1,6 @@
 //! Discord's member verification: a server's rules to read and agree to before talking there.
 
-use egui::{Color32, Frame, Margin, Sense, Stroke, pos2, vec2};
+use egui::{Frame, Margin, Sense, Stroke, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::App;
@@ -45,7 +45,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let name = app.store.guilds.get(&guild).map(|g| g.name.clone()).unwrap_or_default();
     let sending = matches!(app.remote.get("screening_sent"), Some(None));
     let mut submit = false;
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = super::motion::Modal::new("screening".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(440.0);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);

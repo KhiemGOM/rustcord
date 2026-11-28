@@ -42,7 +42,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut cards = Vec::new();
     let screen = ctx.content_rect();
     let h = (screen.height() - 112.0).min(800.0);
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new("active_threads".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(480.0);
         ui.set_height(h);

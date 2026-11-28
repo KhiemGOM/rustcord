@@ -296,7 +296,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, friends: &[(Uid, String)]
     let body_h = (screen.height() - 2.0 * SPACE_32 - HEAD - foot_h).max(96.0);
     let mut acts: Vec<Act> = Vec::new();
     let busy = matches!(b.step, Step::Sending);
-    let shown = crate::ui::motion::Modal::new(Id::new("buy_modal")).frame(Frame::new().fill(pal().bg_secondary).corner_radius(RADIUS)).show(ctx, |ui| {
+    let shown = crate::ui::motion::Modal::new(Id::new("buy_modal")).frame(Frame::new().fill(pal().bg_secondary).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(RADIUS)).show(ctx, |ui| {
         ui.set_width(w);
         let pad = Margin::symmetric(SPACE_24 as i8, 0);
         Frame::new().inner_margin(pad).show(ui, |ui| {

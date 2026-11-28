@@ -152,8 +152,7 @@ fn picker(app: &mut App, ui: &mut Ui, cams: &[String]) -> bool {
     let cur = shown(app, cams);
     if cams.is_empty() {
         let (r, _) = ui.allocate_exact_size(vec2(w, 40.0), Sense::hover());
-        let faint = Color32::from_rgba_unmultiplied(151, 151, 159, 61);
-        ui.painter().rect(r, CornerRadius::same(8), Color32::from_black_alpha(31), Stroke::new(1.0, faint), egui::StrokeKind::Inside);
+        ui.painter().rect(r, CornerRadius::same(8), pal().input_bg, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
         icons::draw(ui.painter(), Icon::Camera, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), pal().text_muted);
         ui.painter().text(pos2(r.left() + 40.0, r.center().y), Align2::LEFT_CENTER, &cur, medium(16.0), pal().text_muted);
         mark(ui, "camera:device", r);

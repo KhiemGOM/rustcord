@@ -127,7 +127,7 @@ fn label(ui: &mut Ui, s: &str) {
 
 fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, size: f32) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(size, size), Sense::click());
-    let fill = motion::mix(Color32::TRANSPARENT, Color32::from_rgba_unmultiplied(151, 151, 159, 31), motion::hot(ui.ctx(), &resp));
+    let fill = motion::mix(Color32::TRANSPARENT, pal().bg_mod_hover, motion::hot(ui.ctx(), &resp));
     ui.painter().rect_filled(r, CornerRadius::same(8), fill);
     icons::draw(ui.painter(), icon, Rect::from_center_size(r.center(), vec2(20.0, 20.0)), pal().header_primary);
     if resp.hovered() {
@@ -139,14 +139,14 @@ fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, size: f32) -> egui::Response 
 
 fn mode(ui: &mut Ui, light: &mut bool) -> bool {
     let (r, _) = ui.allocate_exact_size(vec2(BODY, 40.0), Sense::hover());
-    ui.painter().rect_filled(r, CornerRadius::same(8), Color32::from_black_alpha(31));
+    ui.painter().rect(r, CornerRadius::same(8), pal().input_bg, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     let mut changed = false;
     for (i, (icon, tip, is_light)) in [(Icon::Moon, "Dark Mode", false), (Icon::Sun, "Light Mode", true)].into_iter().enumerate() {
         let cell = Rect::from_min_size(r.min + vec2(i as f32 * BODY / 2.0, 0.0), vec2(BODY / 2.0, 40.0)).shrink(4.0);
         let resp = ui.interact(cell, egui::Id::new(("themes_mode", tip)), Sense::click());
         let on = *light == is_light;
         if on {
-            ui.painter().rect_filled(cell, CornerRadius::same(6), Color32::from_rgba_unmultiplied(151, 151, 159, 51));
+            ui.painter().rect_filled(cell, CornerRadius::same(6), pal().bg_mod_selected);
         }
         icons::draw(ui.painter(), icon, Rect::from_center_size(cell.center(), vec2(20.0, 20.0)), if on { pal().header_primary } else { pal().header_secondary });
         if resp.hovered() {
@@ -210,8 +210,8 @@ fn value(ui: &mut Ui, title: &str, text: &mut String, shown: String, unit: &str,
                 *text = shown;
             }
             let r = egui::Frame::new()
-                .fill(Color32::from_black_alpha(31))
-                .stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 61)))
+                .fill(pal().input_bg)
+                .stroke(Stroke::new(1.0, pal().border_subtle))
                 .corner_radius(8)
                 .inner_margin(egui::Margin::symmetric(8, 4))
                 .show(ui, |ui| ui.add(egui::TextEdit::singleline(text).id(egui::Id::new(("themes_value", title))).frame(egui::Frame::NONE).margin(egui::Margin::ZERO).font(field_font(ui.ctx(), 14.0)).text_color(pal().text_normal).horizontal_align(egui::Align::Max).desired_width(40.0)))
@@ -309,8 +309,8 @@ pub fn show(app: &mut App, ui: &mut Ui, r: Rect) {
             ui.painter().rect(sw, CornerRadius::same(6), rgb(d.now.colors[d.at]), Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 61)), egui::StrokeKind::Inside);
             let w = BODY - 32.0 - 8.0 - 36.0 - 8.0 - if d.now.colors.len() > 1 { 36.0 + 8.0 } else { 0.0 };
             let resp = egui::Frame::new()
-                .fill(Color32::from_black_alpha(31))
-                .stroke(Stroke::new(1.0, Color32::from_rgba_unmultiplied(151, 151, 159, 61)))
+                .fill(pal().input_bg)
+                .stroke(Stroke::new(1.0, pal().border_subtle))
                 .corner_radius(8)
                 .inner_margin(egui::Margin::symmetric(10, 7))
                 .show(ui, |ui| ui.add(egui::TextEdit::singleline(&mut d.hex).id(egui::Id::new("themes_hex")).frame(egui::Frame::NONE).margin(egui::Margin::ZERO).font(field_font(ui.ctx(), 14.0)).text_color(pal().text_normal).char_limit(7).desired_width(w - 22.0)))

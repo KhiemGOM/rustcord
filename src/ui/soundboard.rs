@@ -19,6 +19,7 @@ pub fn popout(app: &mut App, ui: &mut Ui, anchor: Rect) {
             Frame::new()
                 .fill(pal().bg_floating)
                 .stroke(Stroke::new(1.0, pal().border_subtle))
+                .shadow(ui.style().visuals.popup_shadow)
                 .corner_radius(8)
                 .inner_margin(12)
                 .show(ui, |ui| {

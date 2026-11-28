@@ -28,7 +28,7 @@ pub fn path(me: Id) -> String {
 }
 
 /// The card from `top` in `r`, as tall as it comes out (nothing while there are no suggestions).
-pub fn show(app: &mut App, ui: &mut Ui, r: Rect, top: f32, wished: &[String]) -> f32 {
+pub fn show(app: &mut App, ui: &mut Ui, r: Rect, top: f32, wished: &[String], ink: Color32) -> f32 {
     if !app.keyed.contains_key(KEY) {
         app.keyed.insert(KEY.into(), None);
         let p = path(app.store.me);
@@ -44,7 +44,7 @@ pub fn show(app: &mut App, ui: &mut Ui, r: Rect, top: f32, wished: &[String]) ->
     let rows = items.len().div_ceil(COLS);
     let card = Rect::from_min_size(pos2(r.left(), top), vec2(r.width(), pad + 20.0 + rows as f32 * (cell + GAP) - GAP + pad));
     ui.painter().rect_filled(card, CornerRadius::same(16), faint(21));
-    ui.painter().text(pos2(card.left() + pad, card.top() + pad + 8.0), Align2::LEFT_CENTER, "Suggested items for you", medium(12.0), Color32::WHITE.gamma_multiply(0.88));
+    ui.painter().text(pos2(card.left() + pad, card.top() + pad + 8.0), Align2::LEFT_CENTER, "Suggested items for you", medium(12.0), ink.gamma_multiply(0.88));
     let mut add = None;
     for (i, (sku, p)) in items.iter().enumerate() {
         let c = Rect::from_min_size(pos2(card.left() + pad + (i % COLS) as f32 * (cell + GAP), card.top() + pad + 20.0 + (i / COLS) as f32 * (cell + GAP)), vec2(cell, cell));

@@ -5,7 +5,7 @@ use egui::{Align2, Color32, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 
 use super::App;
-use super::create::{faint, field, label, modal, plate};
+use super::create::{field, label, modal, plate};
 use super::icons::{self, Icon};
 use crate::net::Tag;
 use crate::theme::*;
@@ -37,8 +37,8 @@ impl Wizard {
 
 fn row(ui: &mut Ui, icon: Icon, text: &str) -> bool {
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 64.0), Sense::click());
-    let fill = crate::ui::motion::mix(Color32::from_black_alpha(31), faint(31), crate::ui::motion::hot(ui.ctx(), &resp));
-    ui.painter().rect(r, 8, fill, Stroke::new(1.0, faint(51)), egui::StrokeKind::Inside);
+    let fill = crate::ui::motion::mix(pal().input_bg, pal().control_hover, crate::ui::motion::hot(ui.ctx(), &resp));
+    ui.painter().rect(r, 8, fill, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     icons::draw(ui.painter(), icon, Rect::from_center_size(pos2(r.left() + 32.0, r.center().y), vec2(24.0, 24.0)), pal().header_primary);
     ui.painter().text(pos2(r.left() + 62.0, r.center().y), Align2::LEFT_CENTER, text, medium(16.0), pal().header_primary);
     icons::draw(ui.painter(), Icon::ChevronRight, Rect::from_center_size(pos2(r.right() - 24.0, r.center().y), vec2(20.0, 20.0)), pal().header_secondary);

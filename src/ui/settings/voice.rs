@@ -442,16 +442,8 @@ fn sounds(app: &mut App, ui: &mut Ui) -> bool {
         }
         let sw = Rect::from_min_size(pos2(r.right() - 48.0, r.top()), vec2(48.0, 24.0));
         let resp = ui.interact(sw, Id::new(("voice_sound", *key)), Sense::click());
-        ui.painter().rect_filled(sw, CornerRadius::same(12), if on { pal().blurple } else { Color32::from_black_alpha(31) });
-        if !on {
-            ui.painter().rect_stroke(sw, CornerRadius::same(12), Stroke::new(1.0, super::faint(51)), egui::StrokeKind::Inside);
-        }
-        let x = if on { sw.right() - 13.0 } else { sw.left() + 13.0 };
-        ui.painter().circle_filled(pos2(x, sw.center().y), 9.0, Color32::WHITE);
+        super::paint_switch(ui, sw, &resp, on);
         super::mark(ui, &format!("sound:{key}"), sw);
-        if resp.hovered() {
-            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-        }
         if resp.clicked() && enabled {
             app.settings.muted_sounds.retain(|m| m != key);
             if on {

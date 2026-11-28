@@ -95,7 +95,7 @@ pub fn check_row(ui: &mut Ui, on: &mut bool, label: &str) {
         ui.painter().rect_filled(cb, 4, pal().blurple);
         icons::draw(ui.painter(), Icon::Check, cb.shrink(2.0), egui::Color32::WHITE);
     } else {
-        ui.painter().rect(cb, 4, egui::Color32::from_black_alpha(20), Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(151, 151, 159, 163)), egui::StrokeKind::Inside);
+        ui.painter().rect(cb, 4, pal().input_bg, Stroke::new(1.0, pal().border_normal), egui::StrokeKind::Inside);
     }
     ui.painter().galley(pos2(r.left() + 32.0, r.center().y - g.size().y / 2.0), g, pal().header_primary);
     if resp.hovered() {

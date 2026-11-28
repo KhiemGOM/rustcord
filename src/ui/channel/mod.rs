@@ -316,7 +316,7 @@ fn save_bar(app: &mut App, ui: &mut Ui, area: Rect) {
     }
     let (left, width) = ui.ctx().data(|d| d.get_temp::<(f32, f32)>(egui::Id::new("notice"))).unwrap_or((area.left(), area.width()));
     let r = Rect::from_min_size(pos2(left, area.bottom() - super::sidebar_view::NOTICE_PAD - 52.0), vec2(width, 52.0));
-    ui.painter().rect_filled(r, CornerRadius::same(8), pal().bg_floating);
+    ui.painter().rect(r, CornerRadius::same(8), pal().bg_floating, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     ui.painter().text(pos2(r.left() + 16.0, r.center().y), Align2::LEFT_CENTER, "Careful — you have unsaved changes!", semi(16.0), pal().header_primary);
     let mut bar = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(12.0, 7.0))).layout(Layout::right_to_left(Align::Center)));
     let save = super::button(&mut bar, if s.saving { "…" } else { "Save Changes" }, pal().green, 120.0);

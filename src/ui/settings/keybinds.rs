@@ -79,7 +79,7 @@ fn banner(ui: &mut Ui, text: &str) {
     super::lead(ui);
     let g = ui.painter().layout(text.into(), medium(14.0), pal().text_normal, ui.available_width() - 64.0);
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), g.size().y + 24.0), Sense::hover());
-    ui.painter().rect(r, CornerRadius::same(8), Color32::from_black_alpha(31), Stroke::new(1.0, pal().link), egui::StrokeKind::Inside);
+    ui.painter().rect(r, CornerRadius::same(8), pal().input_bg, Stroke::new(1.0, pal().link), egui::StrokeKind::Inside);
     let c = pos2(r.left() + 24.0, r.center().y);
     ui.painter().circle_filled(c, 8.0, pal().link);
     ui.painter().text(c, Align2::CENTER_CENTER, "i", bold(12.0), Color32::WHITE);
@@ -161,8 +161,8 @@ pub fn custom(app: &mut App, ui: &mut Ui) -> bool {
                 let bw = cols[1].painter().layout_no_wrap(label.into(), medium(16.0), Color32::WHITE).size().x + 32.0;
                 let (r, _) = cols[1].allocate_exact_size(vec2(cols[1].available_width(), 40.0), Sense::hover());
                 let field = Rect::from_min_max(r.min, pos2(r.right() - bw - 8.0, r.bottom()));
-                let stroke = if recording { pal().red } else { Color32::from_rgba_unmultiplied(151, 151, 159, 61) };
-                cols[1].painter().rect(field, CornerRadius::same(8), Color32::from_black_alpha(31), Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+                let stroke = if recording { pal().red } else { pal().border_subtle };
+                cols[1].painter().rect(field, CornerRadius::same(8), pal().input_bg, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
                 cols[1].painter().text(pos2(field.left() + 12.0, field.center().y), Align2::LEFT_CENTER, shown, medium(14.0), pal().header_primary);
                 let mut b = cols[1].new_child(UiBuilder::new().max_rect(r).layout(Layout::right_to_left(Align::Center)));
                 if button(&mut b, label, if recording { Look::Filled } else { Look::Secondary }).clicked() {

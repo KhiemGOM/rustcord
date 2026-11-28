@@ -188,7 +188,7 @@ fn button(ui: &mut Ui, icon: Option<Icon>, text: &str, ink: Color32) -> egui::Re
     let g = ui.painter().layout_no_wrap(text.into(), medium(14.0), ink);
     let w = g.size().x + 24.0 + if icon.is_some() { 20.0 } else { 0.0 };
     let (r, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
-    ui.painter().rect(r, 8, faint(if resp.hovered() { 51 } else { 31 }), Stroke::new(1.0, faint(41)), egui::StrokeKind::Inside);
+    ui.painter().rect(r, 8, if resp.hovered() { pal().control_hover } else { pal().control }, Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     let mut x = r.left() + 12.0;
     if let Some(i) = icon {
         icons::draw(ui.painter(), i, Rect::from_min_size(pos2(x, r.center().y - 8.0), vec2(16.0, 16.0)), ink);
@@ -204,8 +204,8 @@ fn button(ui: &mut Ui, icon: Option<Icon>, text: &str, ink: Color32) -> egui::Re
 fn checkbox(ui: &Ui, id: egui::Id, r: Rect, on: bool, hot: bool) {
     let ctx = ui.ctx();
     let k = motion::tween(ctx, id.with("fill"), on, 0.15, motion::EASE);
-    let edge = Stroke::new(1.0, faint(if hot { 200 } else { 163 }).gamma_multiply(1.0 - k));
-    ui.painter().rect(r, 4, motion::mix(Color32::from_black_alpha(20), pal().blurple, k), edge, egui::StrokeKind::Inside);
+    let edge = Stroke::new(1.0, (if hot { pal().header_secondary } else { pal().border_normal }).gamma_multiply(1.0 - k));
+    ui.painter().rect(r, 4, motion::mix(pal().input_bg, pal().blurple, k), edge, egui::StrokeKind::Inside);
     let u = motion::flip(ctx, id.with("tick"), on, 0.3, 0.0);
     if on && u > 0.25 {
         let s = motion::keys_eased(&[(0.0, 0.7), (0.25, 0.7), (0.75, 1.1), (1.0, 1.0)], u, motion::Curve::Bezier(0.65, 0.0, 0.83, 0.83));
@@ -723,7 +723,7 @@ fn customize(app: &mut App, ui: &mut Ui, gid: Id, me: Id) {
             ui.add_space(20.0);
             for prompt in ob["prompts"].as_array().into_iter().flatten() {
                 let single = prompt["single_select"].as_bool() == Some(true);
-                Frame::new().fill(pal().bg_secondary).stroke(Stroke::new(1.0, faint(41))).corner_radius(8).inner_margin(Margin::symmetric(20, 20)).show(ui, |ui| {
+                Frame::new().fill(pal().bg_secondary).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(20, 20)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new(prompt["title"].as_str().unwrap_or_default()).font(semi(16.0)).color(pal().header_primary));
                     ui.add_space(16.0);
@@ -737,7 +737,7 @@ fn customize(app: &mut App, ui: &mut Ui, gid: Id, me: Id) {
                             let label = format!("{}{title}", emoji.map(|e| format!("{e} ")).unwrap_or_default());
                             let g = super::text::layout_em(ui.ctx(), &label, medium(16.0), pal().text_normal, f32::INFINITY, 1.0);
                             let (r, resp) = ui.allocate_exact_size(vec2((g.size().x + 40.0).max(270.0), 48.0), Sense::click());
-                            ui.painter().rect(r, 8, crate::ui::motion::mix(Color32::from_black_alpha(31), faint(31), crate::ui::motion::hot(ui.ctx(), &resp)), Stroke::new(if on { 2.0 } else { 1.0 }, if on { pal().blurple } else { faint(61) }), egui::StrokeKind::Inside);
+                            ui.painter().rect(r, 8, crate::ui::motion::mix(pal().input_bg, pal().control_hover, crate::ui::motion::hot(ui.ctx(), &resp)), Stroke::new(if on { 2.0 } else { 1.0 }, if on { pal().blurple } else { pal().border_subtle }), egui::StrokeKind::Inside);
                             g.paint(ui.painter(), pos2(r.left() + 20.0, r.center().y - g.size().y / 2.0));
                             if on {
                                 let c = pos2(r.right(), r.top());

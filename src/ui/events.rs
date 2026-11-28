@@ -76,10 +76,6 @@ pub fn users_loaded(app: &mut App, gid: Id, id: Id, v: &Value) {
     }
 }
 
-fn faint(a: u8) -> Color32 {
-    Color32::from_rgba_unmultiplied(151, 151, 159, a)
-}
-
 /// When it starts, the way discord words it on the card.
 fn when(e: &Value) -> String {
     if e["status"].as_u64() == Some(2) {
@@ -103,9 +99,9 @@ fn plate(ui: &Ui, r: Rect, icon: Icon, text: &str, on: bool) -> egui::Response {
     let resp = ui.interact(r, ui.id().with(("event_btn", text, r.min.x as i32, r.min.y as i32)), Sense::click());
     super::settings::mark(ui, &format!("event:{text}"), r);
     let p = ui.painter();
-    let fill = if on { Color32::from_rgb(0x00, 0x85, 0x45) } else { crate::ui::motion::mix(faint(31), faint(51), crate::ui::motion::hot(ui.ctx(), &resp)) };
+    let fill = if on { Color32::from_rgb(0x00, 0x85, 0x45) } else { crate::ui::motion::mix(pal().control, pal().control_hover, crate::ui::motion::hot(ui.ctx(), &resp)) };
     p.rect_filled(r, CornerRadius::same(8), fill);
-    p.rect_stroke(r, CornerRadius::same(8), Stroke::new(1.0, if on { Color32::from_white_alpha(20) } else { faint(61) }), egui::StrokeKind::Inside);
+    p.rect_stroke(r, CornerRadius::same(8), Stroke::new(1.0, if on { Color32::from_white_alpha(20) } else { pal().border_subtle }), egui::StrokeKind::Inside);
     let ink = if on { Color32::WHITE } else { pal().header_primary };
     if text.is_empty() {
         icons::draw(p, icon, Rect::from_center_size(r.center(), vec2(16.0, 16.0)), ink);
@@ -160,7 +156,7 @@ fn card(app: &App, ui: &mut Ui, e: &Value, gid: Id, rsvp: &HashSet<Id>, acts: &m
     }
     let p = ui.painter();
     p.rect_filled(r, CornerRadius::same(8), pal().bg_floating);
-    p.rect_stroke(r, CornerRadius::same(8), Stroke::new(1.0, faint(51)), egui::StrokeKind::Inside);
+    p.rect_stroke(r, CornerRadius::same(8), Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
     let live = e["status"].as_u64() == Some(2);
     icons::draw(p, Icon::Events, Rect::from_min_size(pos2(r.left() + 18.0, r.top() + 18.0), vec2(20.0, 20.0)), if live { pal().green } else { pal().blurple });
     p.text(pos2(r.left() + 46.0, r.top() + 27.0), Align2::LEFT_CENTER, when(e), semi(14.0), if live { pal().green } else { pal().text_normal });
@@ -184,7 +180,7 @@ fn card(app: &App, ui: &mut Ui, e: &Value, gid: Id, rsvp: &HashSet<Id>, acts: &m
         p.galley(pos2(r.left() + 18.0, r.top() + 82.0), g, pal().text_normal);
     }
     let foot = r.bottom() - 61.0;
-    p.hline(r.x_range().shrink(2.0), foot + 0.5, Stroke::new(1.0, faint(51)));
+    p.hline(r.x_range().shrink(2.0), foot + 0.5, Stroke::new(1.0, pal().border_subtle));
     let fy = foot + 30.0;
     let (icon, place) = match e["entity_type"].as_u64() {
         Some(3) => (Icon::Location, e["entity_metadata"]["location"].as_str().unwrap_or_default().to_string()),
@@ -240,7 +236,7 @@ fn user_name(u: &Value) -> String {
 fn details(app: &App, ctx: &egui::Context, gid: Id, e: &Value, rsvp: &HashSet<Id>, users: Option<&Vec<Value>>, acts: &mut Vec<Act>) -> bool {
     let mut close = false;
     let screen = ctx.content_rect();
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, faint(51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new("event_details".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(604.0);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -293,7 +289,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut roles = false;
     let mut drop_detail = false;
     let screen = ctx.content_rect();
-    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, faint(51)));
+    let frame = Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle));
     let m = crate::ui::motion::Modal::new("events".into()).frame(frame).show(ctx, |ui| {
         ui.set_width(604.0);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -303,7 +299,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         let n = list.as_ref().map_or(0, |l| l.len());
         if can_create {
             let t = p.text(pos2(head.left() + 56.0, head.top() + 30.0), Align2::LEFT_CENTER, "Events", semi(16.0), pal().header_primary);
-            p.vline(t.right() + 18.0, head.top() + 22.0..=head.top() + 38.0, Stroke::new(1.0, faint(51)));
+            p.vline(t.right() + 18.0, head.top() + 22.0..=head.top() + 38.0, Stroke::new(1.0, pal().border_subtle));
             let b = Rect::from_min_size(pos2(t.right() + 36.0, head.top() + 16.0), vec2(102.0, 32.0));
             let br = ui.interact(b, ui.id().with("events_create"), Sense::click());
             ui.painter().rect_filled(b, CornerRadius::same(8), crate::ui::motion::mix(pal().blurple, Color32::from_rgb(0x44, 0x52, 0xbb), crate::ui::motion::hot(ui.ctx(), &br)));

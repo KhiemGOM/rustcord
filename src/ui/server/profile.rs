@@ -121,7 +121,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
             for (name, color, top, bot) in row {
                 let (r, resp) = ui.allocate_exact_size(vec2(w, 64.0), Sense::click());
                 let on = color.map(str::to_lowercase) == cur;
-                swatch(ui, r, *top, *bot);
+                swatch(ui, r, CornerRadius::same(4), *top, *bot);
                 if on {
                     ui.painter().rect_stroke(r.expand(2.0), CornerRadius::same(6), Stroke::new(2.0, pal().blurple), egui::StrokeKind::Inside);
                 }
@@ -150,7 +150,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
                 let t = &mut traits[i];
                 let mut label = t["label"].as_str().unwrap_or_default().to_string();
                 let cur: Pick = (t["emoji_name"].as_str().unwrap_or_default().to_string(), sid(&t["emoji_id"]), false);
-                Frame::new().fill(Color32::from_black_alpha(31)).stroke(Stroke::new(1.0, faint(61))).corner_radius(8).inner_margin(Margin::symmetric(8, 6)).show(ui, |ui| {
+                Frame::new().fill(pal().input_bg).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(8, 6)).show(ui, |ui| {
                     ui.set_width(cw - 18.0);
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
@@ -174,7 +174,7 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
     ui.label(RichText::new("How did your server get started? Why should people join?").font(reg(14.0)).color(pal().header_secondary));
     ui.add_space(8.0);
     let mut desc = d["description"].as_str().unwrap_or_default().to_string();
-    Frame::new().fill(Color32::from_black_alpha(31)).stroke(Stroke::new(1.0, faint(61))).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
+    Frame::new().fill(pal().input_bg).stroke(Stroke::new(1.0, pal().border_subtle)).corner_radius(8).inner_margin(Margin::symmetric(12, 9)).show(ui, |ui| {
         let r = ui.add(egui::TextEdit::multiline(&mut desc).frame(Frame::NONE).margin(Margin::ZERO).desired_rows(4).char_limit(300).font(field_font(ui.ctx(), 16.0)).text_color(pal().text_normal).hint_text(RichText::new("Tell the world a bit about this server.").color(pal().text_muted)).desired_width(ui.available_width()));
         super::super::settings::mark(ui, "field:description", r.rect);
     });
@@ -196,12 +196,8 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
             ui.add_space(4.0);
             ui.label(RichText::new("When enabled, only server members can view profile content. Non-members won't be able to see this content unless they have an invite.").font(reg(14.0)).color(pal().header_secondary));
         });
-        let (r, resp) = ui.allocate_exact_size(vec2(48.0, 24.0), Sense::click());
-        super::super::settings::mark(ui, "toggle:Private Profile", r);
-        paint_switch(ui, r, private);
-        if resp.hovered() {
-            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-        }
+        let resp = super::super::settings::switch(ui, private);
+        super::super::settings::mark(ui, "toggle:Private Profile", resp.rect);
         if resp.clicked() {
             d["visibility"] = json!(if !private { 2 } else if raw["visibility"].as_u64() == Some(3) { 3 } else { 1 });
         }
@@ -221,40 +217,22 @@ pub fn show(app: &mut App, ui: &mut Ui, gid: Snow) {
     form::bar(app, &ctx, "profile", "profile", &orig, format!("/guilds/{gid}/profile"), shape);
 }
 
-fn swatch(ui: &Ui, r: Rect, top: [u8; 3], bot: [u8; 3]) {
+fn swatch(ui: &Ui, r: Rect, radius: CornerRadius, top: [u8; 3], bot: [u8; 3]) {
     let (t, b) = (Color32::from_rgb(top[0], top[1], top[2]), Color32::from_rgb(bot[0], bot[1], bot[2]));
-    ui.painter().rect_filled(r, CornerRadius::same(4), t);
-    let mut m = egui::Mesh::default();
-    m.colored_vertex(r.left_top(), t);
-    m.colored_vertex(r.right_top(), t);
-    m.colored_vertex(r.right_bottom(), b);
-    m.colored_vertex(r.left_bottom(), b);
-    m.add_triangle(0, 1, 2);
-    m.add_triangle(0, 2, 3);
-    ui.painter().add(m);
-}
-
-fn paint_switch(ui: &Ui, r: Rect, on: bool) {
-    if on {
-        ui.painter().rect_filled(r, CornerRadius::same(12), pal().blurple);
-    } else {
-        ui.painter().rect(r, CornerRadius::same(12), Color32::from_black_alpha(31), Stroke::new(1.0, faint(51)), egui::StrokeKind::Inside);
-    }
-    let x = if on { r.right() - 13.0 } else { r.left() + 13.0 };
-    ui.painter().circle_filled(pos2(x, r.center().y), 9.0, Color32::WHITE);
+    ui.painter().add(crate::ui::rounded_gradient_v(r, radius, t, b));
 }
 
 fn private_card(ui: &mut Ui) {
-    Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, faint(51))).show(ui, |ui| {
+    Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle)).show(ui, |ui| {
         let w = PRIVATE_CARD.min(ui.available_width());
         ui.set_width(w);
         let (top, _) = ui.allocate_exact_size(vec2(w, 80.0), Sense::hover());
-        swatch(ui, top, [0x1c, 0x1c, 0x1f], [0x48, 0x48, 0x4c]);
+        swatch(ui, top, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, [0x1c, 0x1c, 0x1f], [0x48, 0x48, 0x4c]);
         Frame::new().inner_margin(Margin { left: 16, right: 16, top: 0, bottom: 16 }).show(ui, |ui| {
             let ir = Rect::from_min_size(pos2(ui.max_rect().left(), top.bottom() - 32.0), vec2(64.0, 64.0));
             ui.painter().rect_filled(ir.expand(4.0), CornerRadius::same(20), pal().bg_secondary);
             ui.painter().rect_filled(ir, CornerRadius::same(16), pal().bg_accent);
-            ui.painter().text(ir.center(), Align2::CENTER_CENTER, "?", bold(24.0), Color32::WHITE);
+            ui.painter().text(ir.center(), Align2::CENTER_CENTER, "?", bold(24.0), pal().header_primary);
             ui.add_space(40.0);
             ui.label(RichText::new("Private Server").font(semi(20.0)).color(pal().header_primary));
             ui.add_space(4.0);
@@ -398,10 +376,10 @@ fn preview(ctx: &egui::Context, g: &crate::state::Guild, d: &Value, raw: &Value)
     let bytes = ctx.data(|m| m.get_temp::<Arc<[u8]>>(Id::new("server_icon_bytes")));
     let picked = d["icon"].as_str().is_some_and(|i| i.starts_with("data:"));
     let shown = egui::Area::new(Id::new("server_preview")).order(egui::Order::Foreground).fixed_pos(at).show(ctx, |ui| {
-        Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, faint(51))).show(ui, |ui| {
+        Frame::new().fill(pal().bg_secondary).corner_radius(12).stroke(Stroke::new(1.0, pal().border_subtle)).show(ui, |ui| {
             ui.set_width(PREVIEW);
             let (top, _) = ui.allocate_exact_size(vec2(PREVIEW, 120.0), Sense::hover());
-            swatch(ui, top, color.0, color.1);
+            swatch(ui, top, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, color.0, color.1);
             Frame::new().inner_margin(Margin { left: 16, right: 16, top: 0, bottom: 16 }).show(ui, |ui| {
                 let ir = Rect::from_min_size(pos2(ui.max_rect().left(), top.bottom() - 40.0), vec2(80.0, 80.0));
                 ui.painter().rect_filled(ir.expand(4.0), CornerRadius::same(24), pal().bg_secondary);
@@ -417,7 +395,7 @@ fn preview(ctx: &egui::Context, g: &crate::state::Guild, d: &Value, raw: &Value)
                         None => {
                             ui.painter().rect_filled(ir, CornerRadius::same(20), pal().bg_accent);
                             let acr: String = name.split_whitespace().filter_map(|w| w.chars().next()).collect();
-                            ui.painter().text(ir.center(), Align2::CENTER_CENTER, acr, bold(24.0), Color32::WHITE);
+                            ui.painter().text(ir.center(), Align2::CENTER_CENTER, acr, bold(24.0), pal().header_primary);
                         }
                     },
                 }

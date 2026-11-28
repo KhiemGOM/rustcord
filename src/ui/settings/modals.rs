@@ -330,7 +330,7 @@ pub(super) enum Act {
 pub(super) fn dialog(ctx: &egui::Context, id: &'static str, head: &str, sub: &str, go: &str, fill: Color32, alt: Option<(&str, Color32)>, body: impl FnOnce(&mut Ui)) -> Act {
     let mut act = Act::None;
     let at = if id == "settings_modal" { "modal" } else { "verify" };
-    let r = crate::ui::motion::Modal::new(id.into()).frame(Frame::new().fill(pal().bg_secondary).corner_radius(8)).show(ctx, |ui| {
+    let r = crate::ui::motion::Modal::new(id.into()).frame(Frame::new().fill(pal().bg_secondary).stroke(egui::Stroke::new(1.0, pal().border_subtle)).corner_radius(8)).show(ctx, |ui| {
         ui.set_width(440.0);
         Frame::new().inner_margin(16).show(ui, |ui| {
             ui.set_width(408.0);

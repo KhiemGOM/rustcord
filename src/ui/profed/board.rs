@@ -206,17 +206,26 @@ fn want_icons(app: &mut App, ids: &[String]) {
     }
 }
 
+fn region_ink(ed: &Editor) -> Color32 {
+    match super::theme_pair(&ed.draft) {
+        Some(t) if t.light => Color32::from_rgb(0x1a, 0x1a, 0x1e),
+        Some(_) => Color32::WHITE,
+        None => pal().header_primary,
+    }
+}
+
 pub fn tabs(ui: &mut Ui, ed: &mut Editor, x: f32, y: f32, w: f32) {
+    let base = region_ink(ed);
     let mut tx = x;
     for (t, label) in [(Tab::Board, "Board"), (Tab::Activity, "Activity"), (Tab::Wishlist, "Wishlist")] {
         let on = ed.tab == t;
         let g = ui.painter().layout_no_wrap(label.into(), medium(14.0), if on { pal().header_primary } else { pal().header_secondary });
         let r = Rect::from_min_size(pos2(tx, y), vec2(g.size().x, 32.0));
         let resp = ui.interact(r, ui.id().with(("profed_tab", label)), Sense::click());
-        let ink = if on || resp.hovered() { Color32::WHITE } else { Color32::WHITE.gamma_multiply(0.76) };
+        let ink = if on || resp.hovered() { base } else { base.gamma_multiply(0.76) };
         ui.painter().text(pos2(tx, y + 14.0), Align2::LEFT_CENTER, label, medium(14.0), ink);
         if on {
-            ui.painter().rect_filled(Rect::from_min_size(pos2(tx, y + 30.0), vec2(r.width(), 2.0)), 1, Color32::WHITE);
+            ui.painter().rect_filled(Rect::from_min_size(pos2(tx, y + 30.0), vec2(r.width(), 2.0)), 1, base);
         }
         mark(ui, &format!("profed_tab:{label}"), r);
         if resp.hovered() {
@@ -227,37 +236,38 @@ pub fn tabs(ui: &mut Ui, ed: &mut Editor, x: f32, y: f32, w: f32) {
         }
         tx += r.width() + 24.0;
     }
-    ui.painter().hline(x..=x + w, y + 31.5, Stroke::new(1.0, faint(31)));
+    ui.painter().hline(x..=x + w, y + 31.5, Stroke::new(1.0, pal().border_subtle));
 }
 
 /// Draws the right-hand column in `rect` from its top; hands back how tall it came out.
 pub fn show(app: &mut App, ed: &mut Editor, ui: &mut Ui, rect: Rect) -> f32 {
+    let ink = region_ink(ed);
     tabs(ui, ed, rect.left(), rect.top(), rect.width());
     let body = Rect::from_min_max(pos2(rect.left(), rect.top() + 48.0), rect.right_bottom());
     mark(ui, "profed_board_body", body);
     match ed.tab {
-        Tab::Board => board(app, ed, ui, body) + 48.0,
-        Tab::Activity => activity(app, ui, body) + 48.0,
+        Tab::Board => board(app, ed, ui, body, ink) + 48.0,
+        Tab::Activity => activity(app, ui, body, ink) + 48.0,
         Tab::Wishlist => {
             super::suggest::settle(app);
             let w = wish(app, app.store.me);
-            let (h, go) = paint_wishlist(ui, body, &w, Color32::WHITE);
+            let (h, go) = paint_wishlist(ui, body, &w, ink);
             ed.to_shop |= go;
             let wished = w.skus.clone();
-            let more = super::suggest::show(app, ui, body, body.top() + h + 24.0, &wished);
+            let more = super::suggest::show(app, ui, body, body.top() + h + 24.0, &wished, ink);
             h + 48.0 + if more > 0.0 { more + 24.0 } else { 0.0 }
         }
     }
 }
 
-fn activity(app: &mut App, ui: &mut Ui, r: Rect) -> f32 {
+fn activity(app: &mut App, ui: &mut Ui, r: Rect, ink: Color32) -> f32 {
     let me = app.store.me;
     let live: Vec<crate::state::Activity> = app.store.activities.get(&me).map(|l| crate::ui::presence::shown(l).cloned().collect()).unwrap_or_default();
     let mut y = r.top();
-    ui.painter().text(pos2(r.left(), y + 8.0), Align2::LEFT_CENTER, "Current activity", medium(12.0), Color32::WHITE.gamma_multiply(0.88));
+    ui.painter().text(pos2(r.left(), y + 8.0), Align2::LEFT_CENTER, "Current activity", medium(12.0), ink.gamma_multiply(0.88));
     y += 24.0;
     if live.is_empty() {
-        ui.painter().text(pos2(r.left(), y + 10.0), Align2::LEFT_CENTER, "Nothing to show right now.", reg(14.0), Color32::WHITE.gamma_multiply(0.76));
+        ui.painter().text(pos2(r.left(), y + 10.0), Align2::LEFT_CENTER, "Nothing to show right now.", reg(14.0), ink.gamma_multiply(0.76));
         y += 24.0;
     }
     let mut c = ui.new_child(UiBuilder::new().max_rect(Rect::from_min_size(pos2(r.left(), y), vec2(r.width(), 400.0))));
@@ -371,7 +381,7 @@ fn widget_of<'a>(list: &'a [Widget], s: Slot) -> Option<&'a Widget> {
     list.iter().find(|w| w.slot == s)
 }
 
-fn board(app: &mut App, ed: &mut Editor, ui: &mut Ui, r: Rect) -> f32 {
+fn board(app: &mut App, ed: &mut Editor, ui: &mut Ui, r: Rect, ink: Color32) -> f32 {
     let order = [Some(Slot::Favorite), Some(Slot::Played), None, Some(Slot::Current), Some(Slot::Want), None];
     let cols = if r.width() >= 2.0 * CELL_MIN + 16.0 { 2 } else { 1 };
     let rows = order.len().div_ceil(cols);
@@ -379,8 +389,8 @@ fn board(app: &mut App, ed: &mut Editor, ui: &mut Ui, r: Rect) -> f32 {
     let height = 76.0 + rows as f32 * (ch + 16.0) + 8.0 + 32.0;
     let mut y = r.top() + ((r.height() - height) / 2.0).max(24.0);
     mark(ui, "profed_board_prompt", Rect::from_min_size(pos2(r.left(), y), vec2(r.width(), 20.0)));
-    ui.painter().text(pos2(r.center().x, y + 10.0), Align2::CENTER_CENTER, "Customize your profile with Widgets", medium(16.0), Color32::WHITE);
-    ui.painter().text(pos2(r.center().x, y + 38.0), Align2::CENTER_CENTER, "Choose from our library of Widgets to share more\nabout yourself and your interests", reg(14.0), Color32::WHITE.gamma_multiply(0.96));
+    ui.painter().text(pos2(r.center().x, y + 10.0), Align2::CENTER_CENTER, "Customize your profile with Widgets", medium(16.0), ink);
+    ui.painter().text(pos2(r.center().x, y + 38.0), Align2::CENTER_CENTER, "Choose from our library of Widgets to share more\nabout yourself and your interests", reg(14.0), ink.gamma_multiply(0.88));
     y += 76.0;
     let featured = remote(app, "featured", "/widget-configs/featured").and_then(|r| r.as_ref().ok()).cloned().unwrap_or(Value::Null);
     let apps = applications(&featured);
@@ -398,9 +408,9 @@ fn board(app: &mut App, ed: &mut Editor, ui: &mut Ui, r: Rect) -> f32 {
     for (i, s) in order.iter().enumerate() {
         let cell = Rect::from_min_size(pos2(r.left() + (i % cols) as f32 * (cw + 16.0), y + (i / cols) as f32 * (ch + 16.0)), vec2(cw, ch));
         match s {
-            Some(slot) => slot_tile(app, ed, ui, cell, *slot),
+            Some(slot) => slot_tile(app, ed, ui, cell, *slot, ink),
             None => match linked.next().flatten() {
-                Some(a) => app_tile(app, ui, cell, a, linked_ids.iter().any(|l| Some(l.as_str()) == a["id"].as_str())),
+                Some(a) => app_tile(app, ui, cell, a, linked_ids.iter().any(|l| Some(l.as_str()) == a["id"].as_str()), ink),
                 None => {}
             },
         }
@@ -408,8 +418,8 @@ fn board(app: &mut App, ed: &mut Editor, ui: &mut Ui, r: Rect) -> f32 {
     y += rows as f32 * (ch + 16.0) + 8.0;
     let b = Rect::from_center_size(pos2(r.center().x, y + 16.0), vec2(140.0, 32.0));
     let resp = ui.interact(b, ui.id().with("browse_widgets"), Sense::click());
-    ui.painter().rect_filled(b, CornerRadius::same(8), Color32::WHITE.gamma_multiply(if resp.hovered() { 0.14 } else { 0.08 }));
-    ui.painter().text(b.center(), Align2::CENTER_CENTER, "Browse All Widgets", medium(14.0), Color32::WHITE);
+    ui.painter().rect(b, CornerRadius::same(8), ink.gamma_multiply(if resp.hovered() { 0.14 } else { 0.08 }), Stroke::new(1.0, pal().border_subtle), egui::StrokeKind::Inside);
+    ui.painter().text(b.center(), Align2::CENTER_CENTER, "Browse All Widgets", medium(14.0), ink);
     mark(ui, "browse_widgets", b);
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -434,7 +444,7 @@ fn plus(ui: &Ui, c: egui::Pos2, set: bool) {
     icons::draw(ui.painter(), if set { Icon::Pencil } else { Icon::Plus }, Rect::from_center_size(c, vec2(14.0, 14.0)), if set { Color32::WHITE } else { Color32::from_gray(40) });
 }
 
-fn slot_tile(app: &mut App, ed: &mut Editor, ui: &mut Ui, cell: Rect, slot: Slot) {
+fn slot_tile(app: &mut App, ed: &mut Editor, ui: &mut Ui, cell: Rect, slot: Slot, ink: Color32) {
     let resp = tile_frame(ui, cell, slot.title());
     let w = widget_of(&ed.draft.widgets, slot);
     let n = match slot {
@@ -462,7 +472,7 @@ fn slot_tile(app: &mut App, ed: &mut Editor, ui: &mut Ui, cell: Rect, slot: Slot
         let bar_max = (cell.width() - cwid - 36.0).max(0.0);
         match w.and_then(|w| w.games.first()) {
             Some(g) => {
-                text::paint(ui.painter(), pos2(left + cwid + 12.0, cell.top() + 36.0), Align2::LEFT_CENTER, game_name(&app.game_info, g), medium(14.0), Color32::WHITE, bar_max);
+                text::paint(ui.painter(), pos2(left + cwid + 12.0, cell.top() + 36.0), Align2::LEFT_CENTER, game_name(&app.game_info, g), medium(14.0), ink, bar_max);
             }
             None => {
                 for (k, bw) in [72.0f32, 114.0].into_iter().enumerate() {
@@ -473,7 +483,7 @@ fn slot_tile(app: &mut App, ed: &mut Editor, ui: &mut Ui, cell: Rect, slot: Slot
     }
     let label_y = cell.top() + 84.0 - 14.0;
     let label = if w.is_some() { format!("{} ({})", slot.title(), w.map_or(0, |w| w.games.len())) } else { slot.title().to_string() };
-    ui.painter().text(pos2(cell.center().x, label_y + 18.0), Align2::CENTER_CENTER, label, medium(16.0), Color32::WHITE);
+    ui.painter().text(pos2(cell.center().x, label_y + 18.0), Align2::CENTER_CENTER, label, medium(16.0), ink);
     if w.is_none() || resp.hovered() {
         plus(ui, pos2(cell.center().x, cell.top() + 40.0), w.is_some());
     }
@@ -484,7 +494,7 @@ fn slot_tile(app: &mut App, ed: &mut Editor, ui: &mut Ui, cell: Rect, slot: Slot
     }
 }
 
-fn app_tile(app: &mut App, ui: &mut Ui, cell: Rect, a: &Value, linked: bool) {
+fn app_tile(app: &mut App, ui: &mut Ui, cell: Rect, a: &Value, linked: bool, ink: Color32) {
     let name = a["name"].as_str().or(a["application"]["name"].as_str()).unwrap_or("Game");
     let id = a["application_id"].as_str().or(a["id"].as_str()).unwrap_or("");
     let resp = tile_frame(ui, cell, id);
@@ -496,14 +506,16 @@ fn app_tile(app: &mut App, ui: &mut Ui, cell: Rect, a: &Value, linked: bool) {
     }
     let art = featured_art_rect(cell);
     let art_cr = CornerRadius { nw: 0, ne: 8, sw: 0, se: 8 };
+    let has_art = id.parse::<u64>().ok().and_then(|_| game_art(app, id, None)).is_some();
     if let Some(u) = id.parse::<u64>().ok().and_then(|_| game_art(app, id, None)) {
         paint_cover(ui, &u, art, art_cr);
         paint_scrim(ui, art, art_cr, 165, 95);
     }
     ui.painter().rect_filled(cell, CornerRadius::same(8), Color32::from_black_alpha(48));
     mark(ui, &format!("widget_app_art:{id}"), art);
-    icons::draw(ui.painter(), Icon::Link, Rect::from_center_size(pos2(cell.center().x, cell.top() + 34.0), vec2(24.0, 24.0)), Color32::WHITE);
-    text::paint(ui.painter(), pos2(cell.center().x, cell.top() + 66.0), Align2::CENTER_CENTER, name, medium(16.0), Color32::WHITE, (cell.width() - 16.0).max(0.0));
+    let label_ink = if has_art { Color32::WHITE } else { ink };
+    icons::draw(ui.painter(), Icon::Link, Rect::from_center_size(pos2(cell.center().x, cell.top() + 34.0), vec2(24.0, 24.0)), label_ink);
+    text::paint(ui.painter(), pos2(cell.center().x, cell.top() + 66.0), Align2::CENTER_CENTER, name, medium(16.0), label_ink, (cell.width() - 16.0).max(0.0));
     mark(ui, &format!("widget_app:{id}"), cell);
     if linked {
         if resp.on_hover_text(format!("Add {name} Widget")).clicked() {
