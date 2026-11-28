@@ -757,3 +757,50 @@ impl App {
 
 }
 
+/// Vertical linear gradient clipped to a rounded rectangle (used for banner cards).
+pub(crate) fn rounded_gradient_v(rect: egui::Rect, r: egui::CornerRadius, top: egui::Color32, bot: egui::Color32) -> egui::Shape {
+    let mut ring = Vec::with_capacity(32);
+    let max_r = (rect.width().min(rect.height()) * 0.5).max(0.0);
+    let corner = |cx: f32, cy: f32, rad: f32, a0: f32, a1: f32, out: &mut Vec<egui::Pos2>| {
+        let rad = rad.min(max_r);
+        if rad <= 0.5 {
+            out.push(egui::pos2(cx, cy));
+            return;
+        }
+        let steps = 6;
+        for i in 0..=steps {
+            let a = a0 + (a1 - a0) * (i as f32 / steps as f32);
+            out.push(egui::pos2(cx + rad * a.cos(), cy + rad * a.sin()));
+        }
+    };
+    let (nw, ne, se, sw) = (r.nw as f32, r.ne as f32, r.se as f32, r.sw as f32);
+    corner(rect.left() + nw, rect.top() + nw, nw, std::f32::consts::PI, 1.5 * std::f32::consts::PI, &mut ring);
+    corner(rect.right() - ne, rect.top() + ne, ne, 1.5 * std::f32::consts::PI, 2.0 * std::f32::consts::PI, &mut ring);
+    corner(rect.right() - se, rect.bottom() - se, se, 0.0, 0.5 * std::f32::consts::PI, &mut ring);
+    corner(rect.left() + sw, rect.bottom() - sw, sw, 0.5 * std::f32::consts::PI, std::f32::consts::PI, &mut ring);
+    let mut mesh = egui::Mesh::default();
+    let h = rect.height().max(1.0);
+    let c = rect.center();
+    mesh.colored_vertex(c, top.lerp_to_gamma(bot, ((c.y - rect.top()) / h).clamp(0.0, 1.0)));
+    for &p in &ring {
+        let t = ((p.y - rect.top()) / h).clamp(0.0, 1.0);
+        mesh.colored_vertex(p, top.lerp_to_gamma(bot, t));
+    }
+    let n = ring.len() as u32;
+    for i in 0..n {
+        mesh.indices.extend([0, 1 + i, 1 + (i + 1) % n]);
+    }
+    egui::Shape::mesh(mesh)
+}
+
+#[cfg(test)]
+#[test]
+fn rounded_gradient_clips_top_corners() {
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(200.0, 100.0));
+    let shape = rounded_gradient_v(rect, egui::CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, egui::Color32::RED, egui::Color32::BLUE);
+    let egui::Shape::Mesh(m) = shape else { panic!("expected mesh") };
+    assert!(m.vertices.iter().all(|v| v.pos.x + v.pos.y >= 4.0));
+    assert!(m.vertices.iter().any(|v| (v.pos - rect.left_bottom()).length() < 0.01));
+    assert!(m.vertices.iter().any(|v| (v.pos - rect.right_bottom()).length() < 0.01));
+}
+

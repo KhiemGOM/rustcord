@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::TimeZone;
-use egui::{Align2, Color32, CornerRadius, Rect, Sense, Shape, Stroke, StrokeKind, Ui, epaint::Vertex, pos2, vec2};
+use egui::{Align2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use super::App;
 use super::icons::{self, Icon};
@@ -264,13 +264,7 @@ fn live(ui: &mut Ui, inv: &Invite, member: bool, joining: bool, adopt: bool, cod
         None => {
             let c = inv.color.unwrap_or(pal().bg_accent);
             let dim = super::motion::mix(c, pal().bg_secondary, 0.55);
-            p.rect_filled(banner, top, c);
-            let mut mesh = egui::Mesh::default();
-            for (pos, col) in [(banner.left_top(), dim), (banner.right_top(), dim), (banner.right_bottom(), c), (banner.left_bottom(), c)] {
-                mesh.vertices.push(Vertex { pos, uv: egui::epaint::WHITE_UV, color: col });
-            }
-            mesh.indices.extend([0, 1, 2, 0, 2, 3]);
-            p.add(Shape::mesh(mesh));
+            p.add(super::rounded_gradient_v(banner, top, dim, c));
         }
     }
     let wrap = Rect::from_min_size(r.min + vec2(17.0, 39.0 + down), vec2(70.0, 70.0));

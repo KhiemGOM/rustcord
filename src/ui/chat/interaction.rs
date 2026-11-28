@@ -1,7 +1,7 @@
 use egui::{Align2, Color32, CornerRadius, Rect, Sense, Ui, pos2, vec2};
 use std::time::Duration;
 
-use super::{D, avatar, name_ink, spine, text};
+use super::{D, avatar, name_ink, spine};
 use crate::state::{Interaction, Message, Stage};
 use crate::theme::*;
 use crate::ui::interact::LOADING;
@@ -31,22 +31,24 @@ pub fn status(d: &D, m: &Message) -> Option<Status> {
 }
 
 pub fn line(ui: &mut Ui, ctx: &egui::Context, font: f32, dots: bool, text_: &str) {
-    let h = (font * 1.375).round();
+    let col = if dots { pal().text_normal } else { pal().critical };
+    let lead = if dots { 8.75 * 3.0 + 4.0 } else { 24.0 };
+    let avail = (ui.available_width() - lead).max(40.0);
+    let g = ui.painter().layout(text_.to_string(), reg(font), col, avail);
+    let h = g.size().y.max((font * 1.375).round());
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
-    let y = r.center().y;
-    let (col, mut x) = (if dots { pal().text_normal } else { pal().critical }, r.left());
+    let y = r.top() + (font * 1.375).round() / 2.0;
+    let x = r.left();
     if dots {
         for i in 0..3 {
             let (a, s) = crate::ui::motion::dots(ctx, i);
             ui.painter().circle_filled(pos2(x + 3.5 + i as f32 * 8.75, y), 3.5 * s, pal().text_normal.gamma_multiply(a));
         }
-        x += 8.75 * 3.0 + 4.0;
     } else {
         ui.painter().circle_filled(pos2(x + 8.0, y), 7.0, col);
         ui.painter().text(pos2(x + 8.0, y), Align2::CENTER_CENTER, "!", semi(11.0), Color32::WHITE);
-        x += 24.0;
     }
-    text::paint(ui.painter(), pos2(x, y), Align2::LEFT_CENTER, text_, reg(font), col, r.right() - x);
+    ui.painter().galley(pos2(x + lead, r.top() + (h - g.size().y).max(0.0) / 2.0), g, col);
 }
 
 pub fn status_line(ui: &mut Ui, d: &mut D, font: f32, s: &Status) {

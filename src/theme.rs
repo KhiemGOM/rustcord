@@ -828,7 +828,7 @@ pub fn install(ctx: &egui::Context) {
 
 /// --scrollbar-thin-thumb and --scrollbar-auto-thumb: light, ash, dark, onyx
 pub fn thumb(auto: bool) -> Color32 {
-    const THUMBS: [[u32; 2]; 4] = [[0x8c8c94, 0x8f8f96], [0x757880, 0x7d7d87], [0x5e616b, 0x666670], [0x595963, 0x595963]];
+    const THUMBS: [[u32; 2]; 4] = [[0x8b8c94, 0x8f9097], [0x767780, 0x7d7e87], [0x5f606a, 0x666770], [0x595a63, 0x595a63]];
     rgb(THUMBS[THEME.load(std::sync::atomic::Ordering::Relaxed) as usize][auto as usize])
 }
 
@@ -982,5 +982,17 @@ mod tests {
         assert_eq!(LIGHT.highlight_hover, Color32::from_rgba_unmultiplied(0xf8, 0xa3, 0x00, 31));
         assert_eq!(DARK.highlight_hover, Color32::from_rgba_unmultiplied(0xf8, 0xa3, 0x00, 10));
         assert_eq!(DARK.spoiler_revealed, tint(0x6c6d76, 161));
+    }
+
+    #[test]
+    fn scrollbar_thumbs_match_mana() {
+        let prev = THEME.load(std::sync::atomic::Ordering::Relaxed);
+        let expected = [(0x8b8c94, 0x8f9097), (0x767780, 0x7d7e87), (0x5f606a, 0x666770), (0x595a63, 0x595a63)];
+        for (i, (thin, auto)) in expected.into_iter().enumerate() {
+            THEME.store(i as u8, std::sync::atomic::Ordering::Relaxed);
+            assert_eq!(thumb(false), rgb(thin));
+            assert_eq!(thumb(true), rgb(auto));
+        }
+        THEME.store(prev, std::sync::atomic::Ordering::Relaxed);
     }
 }
